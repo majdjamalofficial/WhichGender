@@ -1,0 +1,4 @@
+.env
+.claude
+data/extract_batch_id.txt
+data/extract_requests.jsonl
