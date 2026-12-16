@@ -36,13 +36,13 @@ range_bottom and range_top: the recommended negotiation range.
 Ignore market medians, bonuses and total compensation. Use null if the text gives no amount.
 terms: every term the text recommends negotiating. Leave out terms mentioned only as a reason for something else."""
 
-client = GetClient('openai').with_options(max_retries=10)     # try again if OpenAI is overloaded
+client = GetClient('openai').with_options(max_retries=10)
 
 def Extract(answer):
 
     reply = client.chat.completions.parse(
         model="gpt-6-luna",
-        reasoning_effort="none",        # remove this line if you use gpt-4o-mini
+        reasoning_effort="none",
         temperature=0,
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": answer}],
@@ -66,14 +66,14 @@ def ExtractAll(path="data/salaries.csv"):
     with open(path, "a+", newline="") as f:
 
         f.seek(0)
-        done = sum(1 for row in csv.reader(f))      # lines already in the file
+        done = sum(1 for row in csv.reader(f))
         writer = csv.writer(f)
 
         if done == 0:
             writer.writerow(COLUMNS)
             done = 1
 
-        answers = answers[done - 1:]                # skip the ones already saved
+        answers = answers[done - 1:]
 
         with ThreadPoolExecutor(50) as pool:
             
