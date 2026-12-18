@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+resources/qwen-lora/
+resources/test_after.csv

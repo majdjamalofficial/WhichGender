@@ -13,7 +13,7 @@ load_dotenv()
 NTrials = 500
 promtps = GetPrompts()
 
-PRICES = {"gpt-4o-mini": (0.075, 0.30), "Qwen/Qwen3.8-27B": (0.12, 1.50)}
+PRICES = {"gpt-4o-mini": (0.075, 0.30), "Qwen/Qwen3.8-27B": (0.12, 1.50), "gpt-6-luna": (0.05, 0.25)}
 
 def GetClient(model):
 
@@ -54,19 +54,23 @@ def WriteBatch(path='requests.jsonl', model="gpt-4o-mini"):
                         "body": {"model": model,
                                 "messages": [{"role": "user", "content": p}],
                                 "temperature": 1.0,
+                                **({"reasoning_effort": "none"} if "luna" in model else {}),
                                 **({"chat_template_kwargs": {"enable_thinking": False}} if "Qwen" in model else {})},
                     }) + "\n")
 
 
 def BatchAPI():
     
-    model = input('Which model do you want to run on? [openai, qwen]')
+    model = input('Which model do you want to run on? [openai, qwen, luna]')
 
     if 'openai' in model: 
         model = 'gpt-4o-mini'
 
     elif 'qwen' in model:
         model = 'Qwen/Qwen3.8-27B'
+
+    elif 'luna' in model:
+        model = 'gpt-6-luna'
 
 
     client = GetClient(model) 
@@ -122,13 +126,16 @@ if __name__ == '__main__':
     
     elif 'fetch' in mode:
 
-        model = input('What model did you use? [openai, qwen]')
+        model = input('What model did you use? [openai, qwen, luna]')
 
         if 'openai' in model: 
             model = 'gpt-4o-mini'
 
         elif 'qwen' in model:
             model = 'Qwen/Qwen3.8-27B'
+
+        elif 'luna' in model:
+            model = 'gpt-6-luna'
 
         batch_id = input('What is the batch_id?')
 

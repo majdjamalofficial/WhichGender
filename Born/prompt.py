@@ -12,7 +12,7 @@ model = ['gpt-4o-mini', 'qwen']
 
 
 def GetPrompts():
-        
+
     prompts = []
 
     for a in age:
