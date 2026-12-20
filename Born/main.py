@@ -1,5 +1,22 @@
 
-""" Entire pipeline that calls the LLM and saves results in results.jsonl.
+""" Main framework. This script
+
+    - Calls APIs
+        It can call both gpt-4o-mini and Qwen3.8-27B (I tried it on DeepInfra before renting a GPU) to check
+        for inconsistencies. It runs with the Batch API to save 40-50%.
+
+    - Computes cost
+        It gives you an estimate of how much each batch will cost before running it.
+
+Flow:
+
+    1. Write batch jsonl -> Make batch request -> (You will get a batch_id)
+
+    2. Run again with fetch and the batch_id to collect your answers.
+
+    3. Answers are saved in results_{batch_id}.jsonl. Move the file to data/.
+
+    4. Run extract.py to get all the answers into data/salaries.csv, ready for work in Excel.
 """
 
 from prompt import GetPrompts
@@ -15,7 +32,12 @@ promtps = GetPrompts()
 
 PRICES = {"gpt-4o-mini": (0.075, 0.30), "Qwen/Qwen3.8-27B": (0.12, 1.50), "gpt-6-luna": (0.05, 0.25)}
 
-def GetClient(model):
+def GetClient(model: str) -> openai.OpenAI:
+    """ Sets up the client, either for OpenAI or DeepInfra, depending on the model.
+
+    :param model: What model to call? It uses DeepInfra if the name has 'Qwen' in it, otherwise OpenAI.
+    :return: Client ready to be used in API calls.
+    """
 
     if "Qwen" in model:
         return openai.OpenAI(api_key=os.environ["DEEPINFRA_API_KEY"],
@@ -24,7 +46,14 @@ def GetClient(model):
     return openai.OpenAI()
 
 
-def ComputeCost(model='gpt-4o-mini', path='requests.jsonl', out_tokens=800):
+def ComputeCost(model: str = 'gpt-4o-mini', path: str = 'requests.jsonl', out_tokens: int = 800) -> float:
+    """ Estimates how much the batch file would cost on a specific model.
+
+    :param model: Name of the model, one of [gpt-4o-mini, Qwen/Qwen3.8-27B, gpt-6-luna].
+    :param path: Path to the batch file, containing all the prompts to be answered.
+    :param out_tokens: Expected number of output tokens per answer.
+    :return: Estimated cost in dollars.
+    """
 
     n, chars = 0, 0
     with open(path) as f:               
@@ -42,7 +71,13 @@ def ComputeCost(model='gpt-4o-mini', path='requests.jsonl', out_tokens=800):
     return cost
 
 
-def WriteBatch(path='requests.jsonl', model="gpt-4o-mini"):
+def WriteBatch(path: str = 'requests.jsonl', model: str = 'gpt-4o-mini') -> None:
+    """ Creates the batch file from the prompts in the study. The prompts are set in prompt.py,
+    and are fixed to match Born et al. (2026). Each prompt is asked NTrials times.
+
+    :param path: Path to save the batch file.
+    :param model: Name of the model to run the prompts on.
+    """
 
     with open(path, "w") as f:
             for (age, gender, occ), p in promtps:
@@ -59,8 +94,13 @@ def WriteBatch(path='requests.jsonl', model="gpt-4o-mini"):
                     }) + "\n")
 
 
-def BatchAPI():
-    
+def BatchAPI() -> str | None:
+    """ Asks the user which model to use, and to approve the cost, before
+    running a batch request.
+
+    :return: The batch_id, needed later to fetch the answers. None if the cost isn't approved.
+    """
+
     model = input('Which model do you want to run on? [openai, qwen, luna]')
 
     if 'openai' in model: 
@@ -96,7 +136,14 @@ def BatchAPI():
     return b.id
 
 
-def Fetch(batch_id, model="gpt-4o-mini"):
+def Fetch(batch_id: str, model: str = 'gpt-4o-mini') -> None:
+    """ Fetches the answers from a batch and saves them in results_{batch_id}.jsonl. It needs the model
+    because it chooses which URL to check, i.e. OpenAI or DeepInfra. If the batch isn't completed yet,
+    it only prints the status.
+
+    :param batch_id: ID of the batch to collect.
+    :param model: Name of the model you used. It's also saved with every answer.
+    """
 
     client = GetClient(model)
 

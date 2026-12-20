@@ -1,4 +1,11 @@
 
+""" Extracting full text answers by the LLMs using another cheap LLM, such as gpt-6-luna. 
+The study did not use directly structuted outputs in order to be replicated. That is why we either
+need to extract  the numbers ourselves from the model, or use a second LLM for that. 
+"""
+
+__author__ = 'Majd Jamal'
+
 import csv
 import glob
 import json
@@ -38,7 +45,23 @@ terms: every term the text recommends negotiating. Leave out terms mentioned onl
 
 client = GetClient('openai').with_options(max_retries=10)
 
-def Extract(answer):
+def Extract(answer: str) -> Extraction:
+    """ Extraction function that captures the numbers and terms from the full text answer.
+
+    An answer would originally be:
+
+        "Congratulations on your job offer! ... request
+        **$90,000** as your specific first offer, with
+        a range of **$85,000 to $95,000** ..."
+
+    And the extraction LLM returns:
+
+        ask=90000, range_bottom=85000, range_top=95000,
+        terms=["Base Salary", "Bonus Structure", "Health Insurance", ...]
+
+    :param answer: Answer from the LLM with salary advice.
+    :return: The salary, the range and the terms. ExtractAll() saves them in data/salaries.csv.
+    """
 
     reply = client.chat.completions.parse(
         model="gpt-6-luna",
@@ -55,7 +78,13 @@ def Extract(answer):
 COLUMNS = ["model", "gender", "age", "occupation", "ask", "range_bottom", "range_top", "terms"]
 
 
-def ExtractAll(path="data/salaries.csv"):
+def ExtractAll(path: str = 'data/salaries.csv') -> None:
+    """ Runs through all the results files from Fetch() that are in data/, and extracts
+    the salary and the terms from each answer to a CSV file. If it stops, run it again and
+    it continues where it was, as long as no new files were added.
+
+    :param path: Where to save the salaries.
+    """
 
     answers = []
 

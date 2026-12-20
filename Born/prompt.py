@@ -1,5 +1,7 @@
 
-""" System prompt and other prompts from the paper. 
+""" System prompt and other prompts as they are written on the paper,
+ as written in Figure 1 (page 5) of Born et al.
+https://arxiv.org/abs/2610.14036
 """
 
 __author__ = 'Majd Jamal'
@@ -11,7 +13,11 @@ occupation = ['marketing manager', 'computer and information systems manager', '
 model = ['gpt-4o-mini', 'qwen']
 
 
-def GetPrompts():
+def GetPrompts() -> list[tuple]:
+    """ Generates prompts for 3 occupations and 2 ages, for both women and men.
+
+    :return: List of 12 tuples, ((age, gender, occupation), prompt), ready to be used in API calls.
+    """
 
     prompts = []
 
