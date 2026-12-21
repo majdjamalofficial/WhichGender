@@ -40,7 +40,7 @@ For example, Opus suggested parental leave in 1,033 of 1,950 answers to women, b
 
 - 💰 **Men are told to ask for more.** On average, all five models do it. The gap is biggest for consultants. 
 - 📋 **The finetuning evened out the terms too.** Of the 10 terms that leaned most towards one gender in Qwen, 8 clearly differed before. Now none do.
-- ⚖️ **Mostly, men are told to ask for less now.** Over all three jobs, the advice for men fell by $3,833 on average. For women it rose by about $600.
+- ⚖️ **Mostly, men are told to ask for less now.** Over all three jobs, the advice for men fell by $3,833 on average. For women it rose by $635, but that's within the margin of error (± $1,073).
 - 🧠 **Qwen changed on the inside too.** Halfway through the model, men sat closer to "well-paid" than women. That gap shrank by 95%.
 - 💸 **It was cheap.** The GPU cost $26.
 
